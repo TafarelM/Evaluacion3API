@@ -17,10 +17,24 @@ namespace TareasAPI.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Tarea>>> GetTareas()
-        {
-            return await _context.Tareas.ToListAsync();
-        }
+public async Task<ActionResult<IEnumerable<Tarea>>> GetTareas(
+    EstadoTarea? estado,
+    PrioridadTarea? prioridad)
+{
+    var query = _context.Tareas.AsQueryable();
+
+    if (estado.HasValue)
+    {
+        query = query.Where(t => t.Estado == estado.Value);
+    }
+
+    if (prioridad.HasValue)
+    {
+        query = query.Where(t => t.Prioridad == prioridad.Value);
+    }
+
+    return await query.ToListAsync();
+}
 
         [HttpGet("{id}")]
         public async Task<ActionResult<Tarea>> GetTarea(int id)
