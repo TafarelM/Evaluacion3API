@@ -17,9 +17,43 @@ namespace TareasAPI.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Tarea>>> GetTareas()
+        public async Task<ActionResult<IEnumerable<Tarea>>> GetTareas(
+            EstadoTarea? estado,
+            PrioridadTarea? prioridad,
+            DateTime? fechaInicio,
+            DateTime? fechaFin)
         {
-            return await _context.Tareas.ToListAsync();
+            if (fechaInicio.HasValue && fechaFin.HasValue &&
+                fechaInicio > fechaFin)
+            {
+                return BadRequest("La fechaInicio no puede ser mayor que fechaFin.");
+            }
+
+            var query = _context.Tareas.AsQueryable();
+
+            if (estado.HasValue)
+            {
+                query = query.Where(t => t.Estado == estado.Value);
+            }
+
+            if (prioridad.HasValue)
+            {
+                query = query.Where(t => t.Prioridad == prioridad.Value);
+            }
+
+            if (fechaInicio.HasValue)
+            {
+                query = query.Where(t =>
+                    t.FechaVencimiento >= fechaInicio.Value);
+            }
+
+            if (fechaFin.HasValue)
+            {
+                query = query.Where(t =>
+                    t.FechaVencimiento <= fechaFin.Value);
+            }
+
+            return await query.ToListAsync();
         }
 
         [HttpGet("{id}")]
