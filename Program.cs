@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TareasAPI.Data;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Servicios
@@ -12,6 +13,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddHttpClient();
 
 var app = builder.Build();
 
